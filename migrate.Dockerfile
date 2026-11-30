@@ -14,26 +14,49 @@ RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 # prisma CLI は devDependencies にある。本番依存を展開しないので、node-gyp を足す段は要らない。
 # cache mount は中身を保証しない。後続段は store と cache の中身を前提にしているので使えない。
+# store と cache は ENV の位置のままレイヤーに載る。この段だけは hardlink import と /out への rename のため /work を tmpfs にしない。
 FROM pnpm-base AS fetch-deps
-WORKDIR /_
+WORKDIR /work
 ENV PNPM_CONFIG_PACKAGE_IMPORT_METHOD=hardlink
-RUN --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
+RUN --mount=type=tmpfs,target=/tmp \
+    --mount=type=tmpfs,target=/root/.cache \
+    --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
     --mount=type=bind,source=pnpm-workspace.yaml,target=pnpm-workspace.yaml \
-    pnpm fetch --dev
-# => /_/node_modules, /pnpm-store, /pnpm-cache
+<<EOF
+#!/bin/bash
+set -o errexit -o nounset -o xtrace -o pipefail
 
-# fetch はルートの node_modules を作らないので Link する（devDependencies だけ）。
+pnpm fetch --dev
+
+mkdir /out
+mv node_modules /out
+EOF
+# => /out/node_modules, /pnpm-store, /pnpm-cache
+
+# fetch はルートの node_modules を作らないので bind で受ける（install が書き込むので readwrite）。
+# store の中身は使わない（offline でも再取得しない）が、骨組み（index.db と空のシャード）は作られるので tmpfs に捨てる。
 FROM pnpm-base AS dev-deps
-WORKDIR /_
+WORKDIR /work
 ENV PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy
-COPY --link --from=fetch-deps /_/node_modules/ ./node_modules/
-# cache は install 中にしか要らない。
-RUN --mount=type=bind,from=fetch-deps,source=/pnpm-cache,target=/pnpm-cache \
+RUN --mount=type=tmpfs,target=/work \
+    --mount=type=tmpfs,target=/tmp \
+    --mount=type=tmpfs,target=/pnpm-store \
+    --mount=type=bind,from=fetch-deps,source=/out/node_modules,target=node_modules,readwrite \
+    --mount=type=bind,from=fetch-deps,source=/pnpm-cache,target=/pnpm-cache \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
     --mount=type=bind,source=pnpm-workspace.yaml,target=pnpm-workspace.yaml \
-    pnpm install --frozen-lockfile --offline --dev --ignore-scripts
-# => /_/node_modules
+<<EOF
+#!/bin/bash
+set -o errexit -o nounset -o xtrace -o pipefail
+
+pnpm install --frozen-lockfile --offline --dev --ignore-scripts
+
+mkdir /out
+cp --archive --parents node_modules /out
+EOF
+# node_modules はマウントポイントなので mv できない。cp --archive --parents で /out へ複製する。
+# => /out/node_modules
 
 FROM busybox:1.37-musl@sha256:5cec3fc171c87218698e85a52af7087de727372aae264a787b8112901a5b0092 AS busybox
 # => /bin/busybox と applet の hardlink（/bin/sh など）
@@ -49,7 +72,8 @@ ENV PNPM_CONFIG_PM_ON_FAIL=ignore
 WORKDIR /app
 COPY --link --from=busybox /bin/ /bin/
 COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
-COPY --link --from=dev-deps /_/node_modules/ ./node_modules/
+# 作業段の /out は単一の成果物だけなので、中身をそのまま /app へ受ける。
+COPY --link --from=dev-deps /out/ ./
 COPY --link prisma/ prisma/
 COPY --link package.json pnpm-workspace.yaml ./
 CMD ["pnpm", "run", "db:deploy"]
