@@ -23,17 +23,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "pnpm/get.pnpm.io installer: published_at and install.sh checksum",
-      "managerFilePatterns": ["**/[Dd]ockerfile*", "**/*.[Dd]ockerfile*"],
-      "matchStrings": [
-        "# renovate: depName=(?<depName>\\S+) published_at=(?<currentValue>\\S+)\\nADD --checksum=sha256:(?<currentDigest>[a-f0-9]{64})"
+      "description": [
+        "pnpm/get.pnpm.io installer: release tag in the pinned URL",
+        "Keep this one declared BEFORE the checksum manager. Renovate applies a branch's upgrades in reverse of the extraction order, so this manager runs second, after published_at already has its new value."
       ],
-      "datasourceTemplate": "custom.pnpmInstaller",
-      "versioningTemplate": "loose"
-    },
-    {
-      "customType": "regex",
-      "description": "pnpm/get.pnpm.io installer: release tag in the pinned URL",
       "managerFilePatterns": ["**/[Dd]ockerfile*", "**/*.[Dd]ockerfile*"],
       "matchStringsStrategy": "combination",
       "matchStrings": [
@@ -41,6 +34,19 @@
         "releases/download/(?<currentDigest>installer-[0-9a-f]{12})/install\\.sh"
       ],
       "datasourceTemplate": "custom.pnpmInstallerTag",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": [
+        "pnpm/get.pnpm.io installer: published_at and install.sh checksum",
+        "Keep this one declared AFTER the tag manager: it runs first and rewrites published_at, which the tag manager cannot do itself (that one's replaceString holds only the installer-<SHA> part). Declaring it first instead makes the branch die with 'Error updating branch: update failure'."
+      ],
+      "managerFilePatterns": ["**/[Dd]ockerfile*", "**/*.[Dd]ockerfile*"],
+      "matchStrings": [
+        "# renovate: depName=(?<depName>\\S+) published_at=(?<currentValue>\\S+)\\nADD --checksum=sha256:(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "custom.pnpmInstaller",
       "versioningTemplate": "loose"
     }
   ],
