@@ -98,7 +98,7 @@ EOF
 # node_modules はマウントポイントなので mv できない。cp --archive --parents で /out へ複製する。
 # => /out/node_modules
 
-FROM busybox:1.37-musl@sha256:5cec3fc171c87218698e85a52af7087de727372aae264a787b8112901a5b0092 AS busybox
+FROM busybox:1.37-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478 AS busybox
 # => /bin/busybox と applet の hardlink（/bin/sh など）
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2 AS runner
