@@ -4,11 +4,61 @@
     "github>mogyugyu/renovate-config:app",
     "github>mogyugyu/renovate-config//custom-managers/add-checksum-versions"
   ],
+  "customDatasources": {
+    "pnpmInstaller": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/pnpm/get.pnpm.io/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": $map($, function($r){ {\"version\": $r.published_at, \"digest\": $substringAfter($r.assets[name='install.sh'][0].digest, 'sha256:'), \"releaseTimestamp\": $r.published_at} })}"
+      ]
+    },
+    "pnpmInstallerTag": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/pnpm/get.pnpm.io/releases?per_page=100",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": $map($, function($r){ {\"version\": $r.published_at, \"digest\": $r.tag_name, \"releaseTimestamp\": $r.published_at} })}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "pnpm/get.pnpm.io installer: published_at and install.sh checksum",
+      "managerFilePatterns": ["**/[Dd]ockerfile*", "**/*.[Dd]ockerfile*"],
+      "matchStrings": [
+        "# renovate: depName=(?<depName>\\S+) published_at=(?<currentValue>\\S+)\\nADD --checksum=sha256:(?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "custom.pnpmInstaller",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "pnpm/get.pnpm.io installer: release tag in the pinned URL",
+      "managerFilePatterns": ["**/[Dd]ockerfile*", "**/*.[Dd]ockerfile*"],
+      "matchStringsStrategy": "combination",
+      "matchStrings": [
+        "# renovate: depName=(?<depName>\\S+) published_at=(?<currentValue>\\S+)",
+        "releases/download/(?<currentDigest>installer-[0-9a-f]{12})/install\\.sh"
+      ],
+      "datasourceTemplate": "custom.pnpmInstallerTag",
+      "versioningTemplate": "loose"
+    }
+  ],
   "packageRules": [
     {
       "matchPackageNames": ["prisma", "@prisma/client"],
       "groupName": "prisma",
       "matchUpdateTypes": ["digest", "patch", "minor", "major"]
+    },
+    {
+      "matchPackageNames": ["pnpm/get.pnpm.io"],
+      "matchDatasources": ["github-release-attachments"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["pnpm/get.pnpm.io"],
+      "groupName": "pnpm installer",
+      "semanticCommitType": "build"
     }
   ]
 }
