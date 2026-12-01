@@ -12,7 +12,7 @@ ADD --checksum=sha256:53d3ad6ef67d49d6951f3326bd3180e5c504c8f695bcdf73bb61ec7a4d
 # => /install.sh
 
 # 版の情報源は package.json の devEngines.packageManager（ghcr.io/pnpm/pnpm と違い docker と npm でズレない）。
-FROM buildpack-deps:26.10@sha256:1842c8766efc4bc743374913dbb2196ef9da2b8f1ba6fbbb68594ba7086a65ab AS pnpm
+FROM buildpack-deps:26.10@sha256:6293c257b0fbcd30ba8142f7991d15f93228df6f4877a2ee141aee7281ba4ff8 AS pnpm
 WORKDIR /work
 # 展開先と store / cache は tmpfs の /tmp に寄せる（レイヤーに残すのは /opt/pnpm だけ）。
 ENV PNPM_HOME=/tmp/pnpm-home
@@ -44,7 +44,7 @@ test "$(/opt/pnpm/pnpm --version)" = "$version"
 EOF
 # => /opt/pnpm（本体 ELF + dist。node-gyp 同梱）
 
-FROM buildpack-deps:26.10@sha256:1842c8766efc4bc743374913dbb2196ef9da2b8f1ba6fbbb68594ba7086a65ab AS pnpm-base
+FROM buildpack-deps:26.10@sha256:6293c257b0fbcd30ba8142f7991d15f93228df6f4877a2ee141aee7281ba4ff8 AS pnpm-base
 ENV PNPM_HOME=/pnpm
 ENV PNPM_CONFIG_STORE_DIR=/pnpm-store
 ENV PNPM_CONFIG_CACHE_DIR=/pnpm-cache
