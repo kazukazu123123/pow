@@ -64,7 +64,10 @@
     {
       "matchPackageNames": ["pnpm/get.pnpm.io"],
       "groupName": "pnpm installer",
-      "semanticCommitType": "build"
+      "semanticCommitType": "build",
+      "commitMessageAction": "update",
+      "commitMessageExtra": "to the installer published at {{newValue}}",
+      "commitMessageLowerCase": "never"
     }
   ]
 }
