@@ -1,7 +1,10 @@
 services:
   discordbot-pow:
     image: discordbot-pow
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
     pull_policy: build
     env_file: .env
     environment:
@@ -11,7 +14,8 @@ services:
     image: discordbot-pow-migrate
     build:
       context: .
-      dockerfile: migrate.Dockerfile
+      dockerfile: Dockerfile
+      target: migrate
     pull_policy: build
     env_file: .env
     restart: no

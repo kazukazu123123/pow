@@ -44,10 +44,9 @@ jobs:
     needs: [env]
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.meta.outputs.version}}
       tags: ${{ steps.meta.outputs.tags }}
-      labels: ${{ steps.labels.outputs.labels }}
       json: ${{ steps.meta.outputs.json }}
+      migrate_json: ${{ steps.migrate-meta.outputs.json }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
@@ -66,21 +65,45 @@ jobs:
             type=edge
             type=ref,event=branch
 
-      - name: Delete org.opencontainers.image.licenses label
-        id: labels
+      - name: Extract metadata (tags, labels) for Docker (migrate)
+        id: migrate-meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ needs.env.outputs.REGISTRY_IMAGE }}
+          # docker-bake.hcl の継承先に合わせる
+          bake-target: docker-metadata-action-migrate
+          tags: |
+            type=semver,pattern={{version}},value=${{ inputs.tag-name }},suffix=-migrate
+            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag-name }},suffix=-migrate
+            type=semver,pattern={{major}},value=${{ inputs.tag-name }},suffix=-migrate
+            type=edge,suffix=-migrate
+            type=ref,event=branch,suffix=-migrate
+
+      - name: Collect bake definitions
+        env:
+          APP_BAKE_FILE: ${{ steps.meta.outputs.bake-file }}
+          MIGRATE_BAKE_FILE: ${{ steps.migrate-meta.outputs.bake-file }}
         run: |
-          cat << EOS >> "$GITHUB_OUTPUT"
-          labels<<EOF
-          $(echo '${{ steps.meta.outputs.labels }}' | sed '/^org.opencontainers.image.licenses=/d')
-          EOF
-          EOS
+          mkdir --parents bake
+          # push-by-digest 用にタグを落とす
+          # app のライセンス label は #1571 の挙動を再現
+          jq 'del(.target[].tags) | del(.target["docker-metadata-action"].labels["org.opencontainers.image.licenses"])' \
+            "$APP_BAKE_FILE" > bake/app.json
+          jq 'del(.target[].tags)' "$MIGRATE_BAKE_FILE" > bake/migrate.json
+          cat bake/app.json bake/migrate.json
+
+      - name: Upload bake definitions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bake-definitions
+          path: bake/*.json
+          if-no-files-found: error
+          retention-days: 1
 
   build:
     permissions:
       packages: write
     needs: [env, meta]
-    outputs:
-      digest: ${{ steps.build.outputs.digest }}
 
     strategy:
       fail-fast: false
@@ -112,35 +135,69 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push by digest
-        id: build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - name: Download bake definitions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          platforms: ${{ matrix.platform }}
-          labels: ${{ needs.meta.outputs.labels }}
-          outputs: type=image,name=${{ needs.env.outputs.REGISTRY_IMAGE }},push-by-digest=true,name-canonical=true,push=${{ fromJson(needs.env.outputs.PUSH) }}
-          cache-from: type=gha,scope=buildkit-${{ matrix.platform }}
-          cache-to: type=gha,scope=buildkit-${{ matrix.platform }},mode=max
+          name: bake-definitions
+          path: bake
 
-      - id: export-digest
-        if: ${{ fromJson(needs.env.outputs.PUSH) }}
-        name: Export digest
-        run: |
-          mkdir -p /tmp/digests
-          digest="${{ steps.build.outputs.digest }}"
-          touch "/tmp/digests/${digest#sha256:}"
       - id: prepare
-        if: ${{ steps.export-digest.conclusion == 'success' }}
         name: Prepare
         run: |
           platform=${{ matrix.platform }}
           echo "PLATFORM_PAIR=${platform//\//-}" >> $GITHUB_OUTPUT
+
+      # set はコメント不可
+      # compose/metadata のタグを落として push-by-digest を有効にする
+      - name: Build and push by digest
+        id: bake
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          # HCL は Git context、metadata JSON は artifact から読む
+          # remote 指定で compose.yaml と .env の自動読み込みを防ぐ
+          files: |
+            docker-bake.hcl
+            cwd://./bake/app.json
+            cwd://./bake/migrate.json
+          targets: |
+            discordbot-pow
+            migrate
+          set: |
+            *.platforms=${{ matrix.platform }}
+            *.output=type=image,name=${{ needs.env.outputs.REGISTRY_IMAGE }},push-by-digest=true,name-canonical=true,push=${{ fromJson(needs.env.outputs.PUSH) }}
+            *.tags=
+            discordbot-pow.cache-from=type=gha,scope=buildkit-${{ matrix.platform }}
+            discordbot-pow.cache-to=type=gha,scope=buildkit-${{ matrix.platform }},mode=max
+            migrate.cache-from=type=gha,scope=buildkit-${{ matrix.platform }}-migrate
+            migrate.cache-to=type=gha,scope=buildkit-${{ matrix.platform }}-migrate,mode=max
+
+      - id: export-digest
+        if: ${{ fromJson(needs.env.outputs.PUSH) }}
+        name: Export digest
+        env:
+          METADATA: ${{ steps.bake.outputs.metadata }}
+        run: |
+          for target in discordbot-pow migrate; do
+            digest="$(jq --raw-output --arg target "$target" '.[$target]["containerimage.digest"]' <<< "$METADATA")"
+            mkdir --parents "/tmp/digests/$target"
+            touch "/tmp/digests/$target/${digest#sha256:}"
+          done
+
       - if: ${{ steps.export-digest.conclusion == 'success' }}
         name: Upload digest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: digests-${{ steps.prepare.outputs.PLATFORM_PAIR }}
-          path: /tmp/digests/*
+          name: digests-discordbot-pow-${{ steps.prepare.outputs.PLATFORM_PAIR }}
+          path: /tmp/digests/discordbot-pow/*
+          if-no-files-found: error
+          retention-days: 1
+
+      - if: ${{ steps.export-digest.conclusion == 'success' }}
+        name: Upload digest (migrate)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-migrate-${{ steps.prepare.outputs.PLATFORM_PAIR }}
+          path: /tmp/digests/migrate/*
           if-no-files-found: error
           retention-days: 1
 
@@ -149,6 +206,12 @@ jobs:
       packages: write
     needs: [env, meta, build]
     if: ${{ fromJson(needs.env.outputs.PUSH) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - discordbot-pow
+          - migrate
     runs-on: ubuntu-latest
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -160,7 +223,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: /tmp/digests
-          pattern: digests-*
+          pattern: digests-${{ matrix.target }}-*
           merge-multiple: true
 
       - name: Log in to the Container registry
@@ -174,58 +237,23 @@ jobs:
         working-directory: /tmp/digests
         shell: bash -xe {0}
         env:
-          DOCKER_METADATA_OUTPUT_JSON: ${{ needs.meta.outputs.json }}
+          REGISTRY_IMAGE: ${{ needs.env.outputs.REGISTRY_IMAGE }}
+          DOCKER_METADATA_OUTPUT_JSON: ${{ case(matrix.target == 'migrate', needs.meta.outputs.migrate_json, needs.meta.outputs.json) }}
         run: |
-          docker buildx imagetools create $(jq -cr '.tags | map("--tag=" + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
-          $(printf '${{ needs.env.outputs.REGISTRY_IMAGE }}@sha256:%s ' *)
+          # metadata のタグと digest から manifest list を作る
+          refs=()
+          for digest in *; do
+            refs+=("$REGISTRY_IMAGE@sha256:${digest##*/}")
+          done
+          docker buildx imagetools create \
+            $(jq -cr '.tags | map("--tag=" + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            "${refs[@]}"
 
       - name: Inspect image
+        env:
+          REGISTRY_IMAGE: ${{ needs.env.outputs.REGISTRY_IMAGE }}
+          DOCKER_METADATA_OUTPUT_JSON: ${{ case(matrix.target == 'migrate', needs.meta.outputs.migrate_json, needs.meta.outputs.json) }}
         run: |
-          docker buildx imagetools inspect ${{ needs.env.outputs.REGISTRY_IMAGE }}:${{ needs.meta.outputs.version }}
-
-  build-migrate:
-    permissions:
-      packages: write
-    needs: [env]
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
-        with:
-          egress-policy: audit
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          version: ${{ env.BUILDX_VERSION }}
-          driver-opts: image=moby/buildkit:${{ env.BUILDKIT_VERSION }}
-
-      - name: Log in to the Container registry
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels) for Docker
-        id: migrate-meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ${{ needs.env.outputs.REGISTRY_IMAGE }}
-          tags: |
-            type=semver,pattern={{version}},value=${{ inputs.tag-name }},suffix=-migrate
-            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.tag-name }},suffix=-migrate
-            type=semver,pattern={{major}},value=${{ inputs.tag-name }},suffix=-migrate
-            type=edge,suffix=-migrate
-            type=ref,event=branch,suffix=-migrate
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          file: 'migrate.Dockerfile'
-          push: ${{ fromJson(needs.env.outputs.PUSH) }}
-          platforms: linux/amd64,linux/arm64
-          tags: ${{ steps.migrate-meta.outputs.tags }}
-          labels: ${{ steps.migrate-meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # PUSH 時は metadata-action がタグを生成する
+          tag="$(jq -r '."tag-names"[0]' <<< "$DOCKER_METADATA_OUTPUT_JSON")"
+          docker buildx imagetools inspect "$REGISTRY_IMAGE:$tag"

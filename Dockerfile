@@ -61,6 +61,7 @@ ADD --checksum=sha256:eae1d3aa50c48fb23b8cbdf4e369d0910dfc538566bfd09df89a774aa8
 FROM tini-${TARGETARCH} AS tini
 # => /tini（0755）
 
+# dev だけのツリー（migrate-deps）もこの store から作るので、--dev を付けずに全依存を取得する。
 # cache mount は中身を保証しない。後続段は store と cache の中身を前提にしているので使えない。
 # store と cache は ENV の位置のままレイヤーに載る。このステージだけは hardlink import と /out への rename のため /work を tmpfs にしない。
 FROM pnpm-base AS fetch-deps
@@ -105,6 +106,31 @@ cp --archive --parents node_modules /out
 EOF
 # node_modules はマウントポイントなので mv できない。cp --archive --parents で /out へ複製する。
 # => /out/node_modules
+
+# migrate が使うのは prisma CLI だけで、これは devDependencies にある。本番依存を積まないよう --dev で取り直す。
+# fetch-deps の /out は全依存のツリーなので seed にできない（install が差分を取るだけで本番依存が残る。実測 895MB）。
+# 継承するのは store と cache（offline で引くため）だけで、node_modules は fetch-deps が /out へ移してあるので空から始まる。
+# schema-engine（prisma migrate deploy が使う実体）は install の script で落ちる。--ignore-scripts だけだと入らないので、fetch 側で作らせる。
+FROM fetch-deps AS migrate-deps
+RUN --mount=type=tmpfs,target=/tmp \
+    --mount=type=tmpfs,target=/root/.cache \
+    --mount=type=bind,source=package.json,target=package.json \
+    --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
+    --mount=type=bind,source=pnpm-workspace.yaml,target=pnpm-workspace.yaml \
+<<EOF
+#!/bin/bash
+set -o errexit -o nounset -o xtrace -o pipefail
+
+pnpm fetch --dev --offline
+pnpm install --frozen-lockfile --offline --dev --ignore-scripts
+
+rm --recursive --force /out
+mkdir /out
+mv node_modules /out
+EOF
+# このステージは tmpfs を張らない。fetch-deps と同じ理由で /work はレイヤーのまま使い、
+# node_modules をマウントポイントにしないので /out へは mv で移せる。
+# => /out/node_modules（devDependencies だけのツリー。lock 済みの Node.js、prisma CLI、schema-engine を含む）
 
 # prisma generate は schema.prisma と node_modules の client 版にだけ依存し、src を読まない
 FROM pnpm-base AS generate
@@ -178,6 +204,29 @@ set -o errexit -o nounset -o xtrace -o pipefail
 pnpm deploy --prod --offline --frozen-lockfile --frozen-store --trust-lockfile /out
 EOF
 # => /out/node_modules, /out/package.json, /out/pnpm-lock.yaml, /out/pnpm-workspace.yaml（本番依存だけのツリー）
+
+# distroless には shell が無い。prisma migrate deploy は子プロセスを張るので /bin/sh を足す。
+FROM busybox:1.37-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478 AS busybox
+# => /bin/busybox と applet の hardlink（/bin/sh など）
+
+# migrate は prisma CLI しか使わず、本番依存も client も要らない。runner とは別に dev だけのツリーで組む。
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2 AS migrate
+ENV NODE_ENV=production
+ENV PNPM_HOME=/pnpm
+ENV PATH="$PNPM_HOME/bin:$PATH"
+# 起動時に disk / network へ触らせないための無効化（runner 段と同じ理由）
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+ENV PNPM_CONFIG_UPDATE_NOTIFIER=false
+ENV PNPM_CONFIG_PM_ON_FAIL=ignore
+WORKDIR /app
+COPY --link --from=busybox /bin/ /bin/
+COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
+# 作業段の /out は単一の成果物だけなので、中身をそのまま /app へ受ける。
+COPY --link --from=migrate-deps /out/ ./
+COPY --link prisma/ prisma/
+COPY --link package.json pnpm-workspace.yaml ./
+CMD ["pnpm", "run", "db:deploy"]
+# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /pnpm/bin/pnpm, /bin/busybox
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2 AS runner
 ENV NODE_ENV=production
