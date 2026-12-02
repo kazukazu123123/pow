@@ -155,9 +155,11 @@ mv dist /out
 EOF
 # => /out/dist（swc は src/generated も取り込むので dist に engine が入る）
 
-# 本番依存だけのツリーも fetch から直接作る（インストール済みのツリーから dev を削り切れない）。
-# fetch がビルドを走らせるので、lock 済みの node をマウントする（node-gyp は pnpm 同梱のもの）。
-FROM pnpm-base AS fetch-prod
+# 本番依存だけのツリーは deploy で作る（全依存は fetch-deps が取得済み）。
+# build script は走らせる（--ignore-scripts だと ffmpeg-static の実体が入らない）。node は dev-deps から、ffmpeg は fetch-deps の side-effects cache から。
+# store は読み取り専用なので --frozen-store、展開先 lockfile の検査は入力が検証済みなので --trust-lockfile で省く。
+# deploy の出力（正規化された package.json と lockfile）をそのまま runner の /app にする。
+FROM pnpm-base AS deploy
 WORKDIR /work
 ENV PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy
 RUN --mount=type=tmpfs,target=/work \
@@ -166,29 +168,6 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,from=dev-deps,source=/out/node_modules/node/bin/node,target=/usr/local/bin/node \
     --mount=type=bind,from=fetch-deps,source=/pnpm-store,target=/pnpm-store \
     --mount=type=bind,from=fetch-deps,source=/pnpm-cache,target=/pnpm-cache \
-    --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
-    --mount=type=bind,source=pnpm-workspace.yaml,target=pnpm-workspace.yaml \
-<<EOF
-#!/bin/bash
-set -o errexit -o nounset -o xtrace -o pipefail
-
-pnpm fetch --prod
-
-mkdir /out
-mv node_modules /out
-EOF
-# => /out/node_modules
-
-# cache は install 中にしか要らないので fetch-deps から受ける。install が書き込むので readwrite。
-# store の中身は使わない（offline でも再取得しない）が、骨組み（index.db と空のシャード）は作られるので tmpfs に捨てる。
-FROM pnpm-base AS prod-deps
-WORKDIR /work
-ENV PNPM_CONFIG_PACKAGE_IMPORT_METHOD=copy
-RUN --mount=type=tmpfs,target=/work \
-    --mount=type=tmpfs,target=/tmp \
-    --mount=type=tmpfs,target=/pnpm-store \
-    --mount=type=bind,from=fetch-prod,source=/out/node_modules,target=node_modules,readwrite \
-    --mount=type=bind,from=fetch-deps,source=/pnpm-cache,target=/pnpm-cache \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
     --mount=type=bind,source=pnpm-workspace.yaml,target=pnpm-workspace.yaml \
@@ -196,12 +175,9 @@ RUN --mount=type=tmpfs,target=/work \
 #!/bin/bash
 set -o errexit -o nounset -o xtrace -o pipefail
 
-pnpm install --frozen-lockfile --offline --prod --ignore-scripts
-
-mkdir /out
-cp --archive --parents node_modules /out
+pnpm deploy --prod --offline --frozen-lockfile --frozen-store --trust-lockfile /out
 EOF
-# => /out/node_modules
+# => /out/node_modules, /out/package.json, /out/pnpm-lock.yaml, /out/pnpm-workspace.yaml（本番依存だけのツリー）
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2 AS runner
 ENV NODE_ENV=production
@@ -215,14 +191,13 @@ ENV PNPM_CONFIG_UPDATE_NOTIFIER=false
 WORKDIR /app
 COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
 COPY --link --from=tini /tini /usr/local/bin/tini
-# lock 済みの node は dev ツリーにしか無い（fetch --prod は runtime を除外する）。
+# lock 済みの node は dev ツリーにしか無い（deploy --prod は devDependencies を入れない）。
 # pnpm は PATH から node を引くので、node_modules ではなく /usr/local/bin に置く。
 COPY --link --from=dev-deps /out/node_modules/node/bin/node /usr/local/bin/node
-COPY --link --from=prod-deps /out/ ./
+COPY --link --from=deploy /out/ ./
 COPY --link --from=build /out/ ./
-COPY --link package.json pnpm-workspace.yaml ./
 # PID 1 は tini。SHELL_EMULATOR=true の pnpm は TERM を子に転送しないので、tini 無しだと猶予明けに SIGKILL で 137 終了（実測）。
 # -g はプロセスグループへ送る指定。無いと pnpm だけに届いて node のハンドラ（src/index.ts）が走らない。
 ENTRYPOINT ["/usr/local/bin/tini", "-g", "--"]
 CMD ["pnpm", "start"]
-# => /app/node_modules, /app/dist, /app/package.json, /app/pnpm-workspace.yaml, /usr/local/bin/tini, /usr/local/bin/node, /pnpm/bin/pnpm
+# => /app/dist, /app/node_modules, /app/package.json, /app/pnpm-lock.yaml, /app/pnpm-workspace.yaml, /pnpm/bin/pnpm, /usr/local/bin/node, /usr/local/bin/tini
