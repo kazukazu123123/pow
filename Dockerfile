@@ -1,5 +1,9 @@
 # syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
+# 実行環境（distroless cc-debian13）と OpenSSL のメジャーを揃える基底。
+# prisma は libssl.so.4（Ubuntu 26.10）を認識できず 1.1.x にフォールバックし、実行時の 3.0.x 要求とズレる。
+FROM buildpack-deps:trixie@sha256:e7fa9e45c297f7b752fb6337df32cd744f354b3d7494195e151ece03fdb7e3e8 AS build-base
+
 # devEngines.packageManager を読むための jq（buildpack-deps には無い）。
 FROM ghcr.io/jqlang/jq:1.8.2@sha256:b9c68867e5766576263a222e91db3de422d802069c7af70440e667a95344e486 AS jq
 # => /jq
@@ -12,7 +16,7 @@ ADD --checksum=sha256:8a85534e03ee001355ec1a276bed713b33f62537c20c1b4821c02c1a8f
 # => /install.sh
 
 # 版の情報源は package.json の devEngines.packageManager（ghcr.io/pnpm/pnpm と違い docker と npm でズレない）。
-FROM buildpack-deps:26.10@sha256:6293c257b0fbcd30ba8142f7991d15f93228df6f4877a2ee141aee7281ba4ff8 AS pnpm
+FROM build-base AS pnpm
 WORKDIR /work
 # 展開先と store / cache は tmpfs の /tmp に寄せる（レイヤーに残すのは /opt/pnpm だけ）。
 ENV PNPM_HOME=/tmp/pnpm-home
@@ -44,7 +48,7 @@ test "$(/opt/pnpm/pnpm --version)" = "$version"
 EOF
 # => /opt/pnpm（本体 ELF + dist。node-gyp 同梱）
 
-FROM buildpack-deps:26.10@sha256:6293c257b0fbcd30ba8142f7991d15f93228df6f4877a2ee141aee7281ba4ff8 AS pnpm-base
+FROM build-base AS pnpm-base
 ENV PNPM_HOME=/pnpm
 ENV PNPM_CONFIG_STORE_DIR=/pnpm-store
 ENV PNPM_CONFIG_CACHE_DIR=/pnpm-cache
@@ -127,6 +131,9 @@ pnpm install --frozen-lockfile --offline --dev --ignore-scripts
 rm --recursive --force /out
 mkdir /out
 mv node_modules /out
+
+# 実行環境が探す openssl-3.0.x 版でなければビルドで落とす。
+find /out/node_modules -name 'schema-engine-*openssl-3.0.x*' -print -quit | grep --quiet .
 EOF
 # このステージは tmpfs を張らない。fetch-deps と同じ理由で /work はレイヤーのまま使い、
 # node_modules をマウントポイントにしないので /out へは mv で移せる。
@@ -153,6 +160,9 @@ pnpm db:generate
 
 mkdir /out
 cp --archive --parents src/generated /out
+
+# 実行環境が探す openssl-3.0.x 版でなければビルドで落とす。
+find /out/src/generated -name 'libquery_engine-*openssl-3.0.x*' -print -quit | grep --quiet .
 EOF
 # => /out/src/generated
 
