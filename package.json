@@ -52,7 +52,7 @@
     "@swc/cli": "0.8.2",
     "@swc/core": "1.16.22",
     "@tsconfig/node22": "22.0.7",
-    "@tsconfig/strictest": "2.0.8",
+    "@tsconfig/strictest": "2.0.9",
     "@types/debug": "4.1.12",
     "@types/node": "24.19.1",
     "chokidar": "5.0.0",
