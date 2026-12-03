@@ -6,9 +6,9 @@
     "start": "node .",
     "dev": "run-p build:debug:watch dev:run",
     "db:generate": "prisma generate",
-    "db:dev": "prisma migrate dev",
+    "db:dev": "prisma generate && prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:push": "prisma db push",
+    "db:push": "prisma generate && prisma db push",
     "dev:run": "node --watch -r dotenv/config . dotenv_config_override=true",
     "build": "swc src --copy-files --out-dir dist",
     "build:debug": "swc --source-maps=true src --out-dir=dist",
@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@discordjs/voice": "0.19.2",
+    "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
     "@sapphire/framework": "5.5.1",
     "@sapphire/plugin-subcommands": "7.0.1",
@@ -44,7 +45,6 @@
     "discord.js": "14.28.1",
     "emoji-regex": "11.0.0",
     "ffmpeg-static": "5.3.0",
-    "mariadb": "3.5.5",
     "zlib-sync": "0.1.10"
   },
   "devDependencies": {

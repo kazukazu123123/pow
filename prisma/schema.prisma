@@ -1,12 +1,14 @@
 datasource db {
-  provider          = "mysql"
-  url               = env("DATABASE_URL")
-  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  provider = "mysql"
 }
 
 generator client {
-  provider = "prisma-client-js"
-  output   = "../src/generated/client"
+  provider             = "prisma-client"
+  output               = "../src/generated/client"
+  runtime              = "nodejs"
+  moduleFormat         = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension  = "js"
 }
 
 enum SpeakerList {

@@ -152,6 +152,7 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,from=dev-deps,source=/out/node_modules,target=node_modules,readwrite \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=prisma/schema.prisma,target=prisma/schema.prisma \
+    --mount=type=bind,source=prisma.config.ts,target=prisma.config.ts \
 <<EOF
 #!/bin/bash
 set -o errexit -o nounset -o xtrace -o pipefail
@@ -160,9 +161,7 @@ pnpm db:generate
 
 mkdir /out
 cp --archive --parents src/generated /out
-
-# 実行環境が探す openssl-3.0.x 版でなければビルドで落とす。
-find /out/src/generated -name 'libquery_engine-*openssl-3.0.x*' -print -quit | grep --quiet .
+# v7 の prisma-client はネイティブの query engine を焼かない。OpenSSL 照合は migrate 段の schema-engine のみ。
 EOF
 # => /out/src/generated
 
@@ -234,9 +233,9 @@ COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
 # 作業段の /out は単一の成果物だけなので、中身をそのまま /app へ受ける。
 COPY --link --from=migrate-deps /out/ ./
 COPY --link prisma/ prisma/
-COPY --link package.json pnpm-workspace.yaml ./
+COPY --link package.json pnpm-workspace.yaml prisma.config.ts ./
 CMD ["pnpm", "run", "db:deploy"]
-# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /pnpm/bin/pnpm, /bin/busybox
+# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /app/prisma.config.ts, /pnpm/bin/pnpm, /bin/busybox
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2 AS runner
 ENV NODE_ENV=production
