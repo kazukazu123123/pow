@@ -5,6 +5,8 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 
+# prisma
+!prisma.config.ts
 !prisma
 
 # build

@@ -1,9 +1,10 @@
+import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 import {
   Prisma,
   PrismaClient,
   type userSetting,
   type connectionStates,
-} from './generated/client/index.js'
+} from './generated/client/client.js'
 import { DBError } from './errors/index.js'
 import type { ConnectionContext } from './connectionCtx.js'
 import { randomUserSetting } from './utils.js'
@@ -22,7 +23,19 @@ const toConnectionState = (
 
 const cachedUserSettings = new Map<string, userSetting>()
 
-const prisma: PrismaClient = new PrismaClient()
+// v7 は driver adapter 必須。
+// DATABASE_URL は @ や & で URI malformed になるので DB_* から直接組む。
+// allowPublicKeyRetrieval は MySQL 8 の caching_sha2 用。MariaDB では無視される。
+const adapter = new PrismaMariaDb({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_DATABASE,
+  allowPublicKeyRetrieval: true,
+})
+
+const prisma: PrismaClient = new PrismaClient({ adapter })
 
 export async function getUserSetting(id: string): Promise<userSetting> {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
