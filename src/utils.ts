@@ -128,6 +128,9 @@ export const deferredReplyOrEdit = (
   replyOptions: InteractionReplyOptions,
 ) => {
   return interaction.deferred
-    ? interaction.editReply(replyOptions)
+    ? // replyOptions の flags 型 (Ephemeral を含む) は editReply の型に合わないため、
+      // flags を undefined で上書きして型を合わせる。
+      // Ephemeral ビットは ephemeral オプションから別途付与されるため、flags を上書きしても失われない。
+      interaction.editReply({ ...replyOptions, flags: undefined })
     : interaction.reply(replyOptions)
 }
