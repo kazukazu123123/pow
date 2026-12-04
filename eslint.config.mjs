@@ -3,7 +3,8 @@ import eslintConfigPrettier from 'eslint-config-prettier'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-export default tseslint.config(
+/** @type {import('typescript-eslint').ConfigArray} */
+const eslintConfig = tseslint.config(
   {
     ignores: [
       '.husky/install.mjs',
@@ -49,3 +50,5 @@ export default tseslint.config(
   },
   eslintConfigPrettier,
 )
+
+export default eslintConfig

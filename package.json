@@ -17,7 +17,7 @@
     "format:check": "oxfmt --disable-nested-config --check",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
-    "check:types": "tsc",
+    "check:types": "tsc --build",
     "prepare": "node .husky/install.mjs"
   },
   "devEngines": {
