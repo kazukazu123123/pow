@@ -7,7 +7,7 @@ import {
   randomUserSetting,
 } from '../utils.js'
 import { getUserSetting, setUserSetting } from '../db.js'
-import type { InteractionReplyOptions } from 'discord.js'
+import { MessageFlags, type InteractionReplyOptions } from 'discord.js'
 import { SpeakerList } from '../generated/client/enums.js'
 
 export class UserSettingsCommand extends Subcommand {
@@ -128,7 +128,7 @@ export class UserSettingsCommand extends Subcommand {
     interaction: Subcommand.ChatInputCommandInteraction,
   ) {
     if (!interaction.inCachedGuild()) return
-    await interaction.deferReply({ ephemeral: true })
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral })
 
     const user = interaction.options.getUser('user')
 
@@ -139,7 +139,7 @@ export class UserSettingsCommand extends Subcommand {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {
@@ -160,7 +160,7 @@ export class UserSettingsCommand extends Subcommand {
               '\n```',
           },
         ],
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       }
     } catch (error) {
       interactionReplyOptions = getErrorReply(error)
@@ -174,7 +174,7 @@ export class UserSettingsCommand extends Subcommand {
     interaction: Subcommand.ChatInputCommandInteraction,
   ) {
     if (!interaction.inCachedGuild()) return
-    await interaction.deferReply({ ephemeral: true })
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral })
 
     const allowedVoiceList = [
       'show',
@@ -192,7 +192,7 @@ export class UserSettingsCommand extends Subcommand {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {
@@ -257,7 +257,7 @@ export class UserSettingsCommand extends Subcommand {
                 '\n```',
             },
           ],
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         }
       } else {
         interactionReplyOptions = {
@@ -280,7 +280,7 @@ export class UserSettingsCommand extends Subcommand {
                 '\n```',
             },
           ],
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         }
       }
       return

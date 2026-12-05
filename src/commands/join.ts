@@ -2,6 +2,7 @@ import { Command, type ChatInputCommand } from '@sapphire/framework'
 import { guildCtxManager } from '../index.js'
 import {
   InteractionContextType,
+  MessageFlags,
   type InteractionReplyOptions,
 } from 'discord.js'
 import { checkCanJoin, checkUserAlreadyJoined } from '../components/preCheck.js'
@@ -42,7 +43,7 @@ export class JoinCommand extends Command {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {

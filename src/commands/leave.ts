@@ -3,6 +3,7 @@ import { guildCtxManager } from '../index.js'
 import { checkUserAlreadyJoined } from '../components/preCheck.js'
 import {
   InteractionContextType,
+  MessageFlags,
   type InteractionReplyOptions,
 } from 'discord.js'
 import { LeaveCause } from '../connectionCtx.js'
@@ -48,7 +49,7 @@ export class LeaveCommand extends Command {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {

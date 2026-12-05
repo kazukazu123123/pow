@@ -1,7 +1,8 @@
-import type {
-  APIEmbed,
-  InteractionReplyOptions,
-  MessageReplyOptions,
+import {
+  MessageFlags,
+  type APIEmbed,
+  type InteractionReplyOptions,
+  type MessageReplyOptions,
 } from 'discord.js'
 
 export class PowError extends Error {
@@ -15,7 +16,7 @@ export class PowError extends Error {
   toInteractionReplyOptions(): InteractionReplyOptions {
     return {
       embeds: [this.embed],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
   }
   toMessageReplyOptions(): MessageReplyOptions {

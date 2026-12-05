@@ -70,10 +70,9 @@ export class Queue<T> extends EventEmitter {
 export function randomUserSetting(id: bigint): userSetting {
   const speakerListValues = Object.values(SpeakerList)
 
+  const speakerIndex = Math.floor(Math.random() * speakerListValues.length)
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const speaker = speakerListValues[
-    Math.floor(Math.random() * speakerListValues.length)
-  ]! as SpeakerList
+  const speaker = speakerListValues[speakerIndex]!
 
   const pitch = Math.floor(Math.random() * (200 + 1 - 50)) + 50
   const speed = Math.floor(Math.random() * (400 + 1 - 50)) + 50
@@ -130,7 +129,7 @@ export const deferredReplyOrEdit = (
   return interaction.deferred
     ? // replyOptions の flags 型 (Ephemeral を含む) は editReply の型に合わないため、
       // flags を undefined で上書きして型を合わせる。
-      // Ephemeral ビットは ephemeral オプションから別途付与されるため、flags を上書きしても失われない。
+      // Ephemeral ビットは deferReply の時点で既に付与されているため、flags を上書きしても失われない。
       interaction.editReply({ ...replyOptions, flags: undefined })
     : interaction.reply(replyOptions)
 }

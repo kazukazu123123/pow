@@ -6,6 +6,7 @@ import {
 } from '../errors/index.js'
 import {
   InteractionContextType,
+  MessageFlags,
   type InteractionReplyOptions,
 } from 'discord.js'
 import { checkUserAlreadyJoined } from '../components/preCheck.js'
@@ -47,7 +48,7 @@ export class PurgeCommand extends Command {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {
