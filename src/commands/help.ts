@@ -39,7 +39,7 @@ export class HelpCommand extends Command {
   ) {
     return interaction.reply({
       content: helpUrl,
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     })
   }
 }

@@ -1,10 +1,10 @@
 import eslint from '@eslint/js'
+import { defineConfig } from 'eslint/config'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-/** @type {import('typescript-eslint').ConfigArray} */
-const eslintConfig = tseslint.config(
+const eslintConfig = defineConfig(
   {
     ignores: [
       '.husky/install.mjs',

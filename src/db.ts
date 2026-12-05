@@ -73,9 +73,9 @@ export async function setUserSetting(
 ): Promise<userSetting> {
   try {
     const userSetting = await prisma.userSetting.upsert({
-      where: { id: BigInt(setting.id) },
+      where: { id: setting.id },
       create: {
-        id: BigInt(setting.id),
+        id: setting.id,
         speaker: setting.speaker,
         pitch: setting.pitch,
         speed: setting.speed,

@@ -226,7 +226,7 @@ export class ConnectionCtxManager extends Map<
 
   async connectionLeave({
     voiceChannelId,
-    cause = undefined,
+    cause,
   }: {
     voiceChannelId: VoiceBasedChannelId
     cause?: LeaveCause | undefined

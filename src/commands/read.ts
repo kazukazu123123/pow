@@ -5,6 +5,7 @@ import {
   AutocompleteInteraction,
   Collection,
   InteractionContextType,
+  MessageFlags,
   type InteractionReplyOptions,
   type Sticker,
 } from 'discord.js'
@@ -114,7 +115,7 @@ export class ReadCommand extends Command {
           title: '予期せぬエラーが発生しました。',
         },
       ],
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     }
 
     try {
