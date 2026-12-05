@@ -32,7 +32,7 @@ export const joinMessageRun = async (message: Message) => {
   )
     return
 
-  let worker: Client | null = null
+  let worker: Client
 
   try {
     worker = await guildCtx.join({
