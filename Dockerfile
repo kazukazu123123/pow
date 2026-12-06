@@ -10,9 +10,9 @@ FROM ghcr.io/jqlang/jq:1.8.2@sha256:b9c68867e5766576263a222e91db3de422d802069c7a
 
 # get.pnpm.io のインストーラー。タグが installer-<SHA> で版順を持たないので、renovate は published_at を version として更新する(.renovaterc.json)。
 FROM scratch AS pnpm-installer
-# renovate: depName=pnpm/get.pnpm.io published_at=2026-11-28T19:53:22Z
-ADD --checksum=sha256:8a85534e03ee001355ec1a276bed713b33f62537c20c1b4821c02c1a8f965305 \
-    https://github.com/pnpm/get.pnpm.io/releases/download/installer-56ac18ea4330/install.sh /install.sh
+# renovate: depName=pnpm/get.pnpm.io published_at=2026-12-05T20:37:37Z
+ADD --checksum=sha256:853da9b9fadf7304e1dfa00a2d642f6311581c4a577fa7885e599c27efd18625 \
+    https://github.com/pnpm/get.pnpm.io/releases/download/installer-03bd13d95834/install.sh /install.sh
 # => /install.sh
 
 # 版の情報源は package.json の devEngines.packageManager（ghcr.io/pnpm/pnpm と違い docker と npm でズレない）。
