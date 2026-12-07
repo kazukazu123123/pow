@@ -6,6 +6,6 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["**/*.mjs", "prisma.config.ts"],
+  "include": ["**/*.mjs", "**/*.mts"],
   "exclude": ["node_modules", "src/generated/client/"]
 }

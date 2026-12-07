@@ -152,7 +152,7 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,from=dev-deps,source=/out/node_modules,target=node_modules,readwrite \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=prisma/schema.prisma,target=prisma/schema.prisma \
-    --mount=type=bind,source=prisma.config.ts,target=prisma.config.ts \
+    --mount=type=bind,source=prisma.config.mts,target=prisma.config.mts \
 <<EOF
 #!/bin/bash
 set -o errexit -o nounset -o xtrace -o pipefail
@@ -178,7 +178,7 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,source=src,target=src,readwrite \
     --mount=type=bind,from=generate,source=/out/src/generated,target=src/generated \
     --mount=type=bind,source=package.json,target=package.json \
-    --mount=type=bind,source=tsdown.config.mjs,target=tsdown.config.mjs \
+    --mount=type=bind,source=tsdown.config.mts,target=tsdown.config.mts \
     --mount=type=bind,source=tsconfig-app.json,target=tsconfig-app.json \
     --mount=type=bind,source=tsconfig-base.json,target=tsconfig-base.json \
 <<EOF
@@ -250,9 +250,9 @@ COPY --link --from=libatomic /out/libatomic.so.1 /usr/lib/libatomic.so.1
 # 作業段の /out は単一の成果物だけなので、中身をそのまま /app へ受ける。
 COPY --link --from=migrate-deps /out/ ./
 COPY --link prisma/ prisma/
-COPY --link package.json pnpm-workspace.yaml prisma.config.ts ./
+COPY --link package.json pnpm-workspace.yaml prisma.config.mts ./
 CMD ["pnpm", "run", "db:deploy"]
-# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /app/prisma.config.ts, /pnpm/bin/pnpm, /bin/busybox, /usr/lib/libatomic.so.1
+# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /app/prisma.config.mts, /pnpm/bin/pnpm, /bin/busybox, /usr/lib/libatomic.so.1
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea AS runner
 ENV NODE_ENV=production
