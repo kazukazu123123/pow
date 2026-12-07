@@ -1,11 +1,4 @@
 {
   "extends": "./tsconfig-base",
-  "compilerOptions": {
-    "types": ["@types/node"],
-    "noEmit": true,
-    "allowJs": true,
-    "checkJs": true
-  },
-  "include": ["**/*.mjs", "**/*.mts"],
-  "exclude": ["node_modules", "src/generated/client/"]
+  "include": ["*.config.mts"]
 }
