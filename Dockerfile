@@ -214,6 +214,19 @@ pnpm deploy --prod --offline --frozen-lockfile --frozen-store --trust-lockfile /
 EOF
 # => /out/node_modules, /out/package.json, /out/pnpm-lock.yaml, /out/pnpm-workspace.yaml（本番依存だけのツリー）
 
+# distroless cc に libatomic.so.1 は無い。ソースのパスはアーキで変わるので、固定名に畳んで持たせる。
+FROM build-base AS libatomic
+WORKDIR /work
+RUN --mount=type=tmpfs,target=/work \
+<<EOF
+#!/bin/bash
+set -o errexit -o nounset -o xtrace -o pipefail
+
+mkdir --parents /out
+cp --dereference "/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)/libatomic.so.1" /out/
+EOF
+# => /out/libatomic.so.1
+
 # distroless には shell が無い。prisma migrate deploy は子プロセスを張るので /bin/sh を足す。
 FROM busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6 AS busybox
 # => /bin/busybox と applet の hardlink（/bin/sh など）
@@ -230,12 +243,14 @@ ENV PNPM_CONFIG_PM_ON_FAIL=ignore
 WORKDIR /app
 COPY --link --from=busybox /bin/ /bin/
 COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
+# pnpm run が PATH から引く Node.js が使う。/usr/lib は glibc の既定探索先。
+COPY --link --from=libatomic /out/libatomic.so.1 /usr/lib/libatomic.so.1
 # 作業段の /out は単一の成果物だけなので、中身をそのまま /app へ受ける。
 COPY --link --from=migrate-deps /out/ ./
 COPY --link prisma/ prisma/
 COPY --link package.json pnpm-workspace.yaml prisma.config.ts ./
 CMD ["pnpm", "run", "db:deploy"]
-# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /app/prisma.config.ts, /pnpm/bin/pnpm, /bin/busybox
+# => /app/node_modules（lock 済みの Node.js と prisma CLI を含む）, /app/prisma, /app/package.json, /app/pnpm-workspace.yaml, /app/prisma.config.ts, /pnpm/bin/pnpm, /bin/busybox, /usr/lib/libatomic.so.1
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea AS runner
 ENV NODE_ENV=production
@@ -249,6 +264,8 @@ ENV PNPM_CONFIG_UPDATE_NOTIFIER=false
 WORKDIR /app
 COPY --link --from=pnpm /opt/pnpm/pnpm /pnpm/bin/pnpm
 COPY --link --from=tini /tini /usr/local/bin/tini
+# x64/arm64 とも Node.js 26 の実体が使う。
+COPY --link --from=libatomic /out/libatomic.so.1 /usr/lib/libatomic.so.1
 # lock 済みの node は dev ツリーにしか無い（deploy --prod は devDependencies を入れない）。
 # pnpm は PATH から node を引くので、node_modules ではなく /usr/local/bin に置く。
 COPY --link --from=dev-deps /out/node_modules/node/bin/node /usr/local/bin/node
@@ -258,4 +275,4 @@ COPY --link --from=build /out/ ./
 # -g はプロセスグループへ送る指定。無いと pnpm だけに届いて node のハンドラ（src/index.ts）が走らない。
 ENTRYPOINT ["/usr/local/bin/tini", "-g", "--"]
 CMD ["pnpm", "start"]
-# => /app/dist, /app/node_modules, /app/package.json, /app/pnpm-lock.yaml, /app/pnpm-workspace.yaml, /pnpm/bin/pnpm, /usr/local/bin/node, /usr/local/bin/tini
+# => /app/dist, /app/node_modules, /app/package.json, /app/pnpm-lock.yaml, /app/pnpm-workspace.yaml, /pnpm/bin/pnpm, /usr/local/bin/node, /usr/local/bin/tini, /usr/lib/libatomic.so.1
