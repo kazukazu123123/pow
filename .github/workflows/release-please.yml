@@ -50,7 +50,7 @@ jobs:
     permissions:
       contents: write
       packages: write
-    uses: ./.github/workflows/docker.yml
+    uses: $/.github/workflows/docker.yml
     with:
       tag-name: ${{ needs.release-please.outputs.tag_name }}
 
