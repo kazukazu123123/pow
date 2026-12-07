@@ -1,10 +1,1 @@
-FILES=$(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g')
-[ -z "$FILES" ] && exit 0
-
-echo "$FILES" | xargs ./node_modules/.bin/oxlint --no-error-on-unmatched-pattern
-
-echo "$FILES" | xargs ./node_modules/.bin/oxfmt \
-  --disable-nested-config \
-  --no-error-on-unmatched-pattern \
-  --write \
-&& echo "$FILES" | xargs git add
+lint-staged --concurrent=false

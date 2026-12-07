@@ -54,6 +54,7 @@
     "@types/node": "26.6.11",
     "dotenv": "18.0.10",
     "husky": "9.1.7",
+    "lint-staged": "17.7.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
