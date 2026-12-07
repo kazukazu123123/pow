@@ -6,12 +6,12 @@
 !pnpm-workspace.yaml
 
 # prisma
-!prisma.config.ts
+!prisma.config.mts
 !prisma
 
 # build
 !src
-!tsdown.config.mjs
+!tsdown.config.mts
 !tsconfig-app.json
 !tsconfig-base.json
 
