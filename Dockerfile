@@ -178,7 +178,9 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,source=src,target=src,readwrite \
     --mount=type=bind,from=generate,source=/out/src/generated,target=src/generated \
     --mount=type=bind,source=package.json,target=package.json \
-    --mount=type=bind,source=.swcrc,target=.swcrc \
+    --mount=type=bind,source=tsdown.config.mjs,target=tsdown.config.mjs \
+    --mount=type=bind,source=tsconfig-build.json,target=tsconfig-build.json \
+    --mount=type=bind,source=tsconfig-base.json,target=tsconfig-base.json \
 <<EOF
 #!/bin/bash
 set -o errexit -o nounset -o xtrace -o pipefail
@@ -188,7 +190,7 @@ pnpm build
 mkdir /out
 mv dist /out
 EOF
-# => /out/dist（swc は src/generated も取り込むので dist に engine が入る）
+# => /out/dist（生成済み Prisma クライアントを含む ESM バンドル。依存パッケージは外部参照）
 
 # 本番依存だけのツリーは deploy で作る（全依存は fetch-deps が取得済み）。
 # build script は走らせる（--ignore-scripts だと ffmpeg-static の実体が入らない）。node は dev-deps から、ffmpeg は fetch-deps の side-effects cache から。

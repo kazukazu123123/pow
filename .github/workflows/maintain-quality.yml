@@ -46,3 +46,9 @@ jobs:
         run: pnpm run --aggregate-output "/^(format:check|lint|check:types)$/"
         env:
           FORCE_COLOR: 3
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Test build
+        run: pnpm run test:build

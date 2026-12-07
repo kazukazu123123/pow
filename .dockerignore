@@ -11,7 +11,9 @@
 
 # build
 !src
-!.swcrc
+!tsdown.config.mjs
+!tsconfig-build.json
+!tsconfig-base.json
 
 # prisma generate の出力。COPY --exclude は転送した後のフィルタなので、
 # 転送とキャッシュキーから外すためにここで除外する。

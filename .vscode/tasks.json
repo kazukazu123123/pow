@@ -7,7 +7,7 @@
       "group": "build",
       "problemMatcher": [],
       "label": "pnpm: build with source-maps",
-      "detail": "swc --source-maps=true src --out-dir=dist"
+      "detail": "tsdown --sourcemap"
     }
   ]
 }
