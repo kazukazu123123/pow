@@ -179,7 +179,7 @@ RUN --mount=type=tmpfs,target=/work \
     --mount=type=bind,from=generate,source=/out/src/generated,target=src/generated \
     --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=tsdown.config.mjs,target=tsdown.config.mjs \
-    --mount=type=bind,source=tsconfig-build.json,target=tsconfig-build.json \
+    --mount=type=bind,source=tsconfig-app.json,target=tsconfig-app.json \
     --mount=type=bind,source=tsconfig-base.json,target=tsconfig-base.json \
 <<EOF
 #!/bin/bash

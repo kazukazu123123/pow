@@ -4,5 +4,5 @@
   "compilerOptions": {
     "noUnusedParameters": false
   },
-  "include": ["src/**/*", "tests/**/*", "prisma.config.ts"]
+  "include": ["src/**/*", "tests/**/*"]
 }

@@ -12,7 +12,7 @@
 # build
 !src
 !tsdown.config.mjs
-!tsconfig-build.json
+!tsconfig-app.json
 !tsconfig-base.json
 
 # prisma generate の出力。COPY --exclude は転送した後のフィルタなので、
