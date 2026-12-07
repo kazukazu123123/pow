@@ -8,7 +8,7 @@ export default defineConfig({
   platform: 'node',
   fixedExtension: false,
   target: 'es2022',
-  tsconfig: 'tsconfig-build.json',
+  tsconfig: 'tsconfig-app.json',
   deps: { neverBundle: true },
   dts: false,
 })
