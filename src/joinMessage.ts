@@ -3,7 +3,9 @@ import { guildCtxManager, workerReady } from './index.js'
 import { newGuildTextBasedChannelId, newVoiceBasedChannelId } from './id.js'
 import { PowError } from './errors/PowError.js'
 
-export const joinMessageRun = async (message: Message) => {
+export const joinMessageRun = async (
+  message: Message,
+): Promise<Message | undefined> => {
   if (!message.author.bot) {
     return message.reply({
       content: `</join:${(
@@ -20,7 +22,7 @@ export const joinMessageRun = async (message: Message) => {
     ) ||
     !workerReady
   )
-    return
+    return undefined
   const guildCtx = guildCtxManager.get(message.channel.guild)
   if (
     guildCtx.connectionManager.channelMap.has(
@@ -30,7 +32,7 @@ export const joinMessageRun = async (message: Message) => {
       newGuildTextBasedChannelId(message.channel),
     ) !== undefined
   )
-    return
+    return undefined
 
   let worker: Client
 
@@ -40,7 +42,7 @@ export const joinMessageRun = async (message: Message) => {
       readChannelId: newGuildTextBasedChannelId(message.channel),
     })
   } catch (err) {
-    if (err instanceof PowError) return
+    if (err instanceof PowError) return undefined
     throw err
   }
 

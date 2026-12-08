@@ -40,10 +40,14 @@ export class Queue<T> extends EventEmitter {
         debug__Queue(`items.length: ${this.items.length}`)
         if (this.items.length === 0) {
           debug__Queue('awaiting new_item')
+          // キューの直列性が要件なので、1件ずつ順に待つ。
+          // eslint-disable-next-line no-await-in-loop
           await awaitEvent(this, 'new_item')
           debug__Queue('new_item resolved')
         }
         debug__Queue('awaiting consumer')
+        // 前の読み上げが終わるまで次を始めない。
+        // eslint-disable-next-line no-await-in-loop
         await Promise.race([
           awaitEvent(this, 'purge').then(() => {
             debug__Queue('queue purged, continuing')

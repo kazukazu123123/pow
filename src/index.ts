@@ -77,6 +77,8 @@ const destroy = async () => {
 
   await client.destroy()
   for (const worker of workerClientMap.values()) {
+    // 切断を1つずつ確実に完了させる。
+    // eslint-disable-next-line no-await-in-loop
     await worker.destroy()
   }
 }

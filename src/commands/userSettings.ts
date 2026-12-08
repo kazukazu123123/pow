@@ -101,10 +101,9 @@ export class UserSettingsCommand extends Subcommand {
   override async autocompleteRun(
     interaction: Subcommand.AutocompleteInteraction,
   ) {
-    const { name, value } = (function () {
-      const { name, value } = interaction.options.getFocused(true)
-      return { name: name, value: parseInt(value) }
-    })()
+    const focused = interaction.options.getFocused(true)
+    const name = focused.name
+    const value = parseInt(focused.value)
 
     switch (true) {
       case value < 50:
