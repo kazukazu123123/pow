@@ -78,10 +78,9 @@ export class ReadCommand extends Command {
   }
 
   override async autocompleteRun(interaction: AutocompleteInteraction) {
-    const { name, value } = (function () {
-      const { name, value } = interaction.options.getFocused(true)
-      return { name: name, value: parseInt(value) }
-    })()
+    const focused = interaction.options.getFocused(true)
+    const name = focused.name
+    const value = parseInt(focused.value)
 
     switch (true) {
       case value < 50:

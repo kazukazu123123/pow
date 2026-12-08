@@ -19,7 +19,7 @@ const getBots = async (guild: Guild, worker: WorkerClientMap) => {
   )
   return results
     .flatMap((r) => (r.status === 'fulfilled' ? r.value.id : []))
-    .sort((a, b) => Number(BigInt(a) - BigInt(b)))
+    .toSorted((a, b) => Number(BigInt(a) - BigInt(b)))
 }
 
 export class GuildContext {
@@ -64,7 +64,7 @@ export class GuildContext {
       .flatMap((data) => {
         return data ?? []
       })
-      .sort((a, b) => a.rawPosition - b.rawPosition)
+      .toSorted((a, b) => a.rawPosition - b.rawPosition)
       .map((data) => {
         return data.id
       })

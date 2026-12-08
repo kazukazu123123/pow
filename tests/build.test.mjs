@@ -13,13 +13,13 @@ await test('build preserves the module paths used by Node and Sapphire', () => {
     { cwd: root },
   )
     .map((file) => file.replaceAll('\\', '/').replace(/\.ts$/, '.js'))
-    .sort()
+    .toSorted()
   const actual = globSync(
     ['src/index.js', 'src/commands/**/*.js', 'src/listeners/**/*.js'],
     { cwd: resolve(root, 'dist') },
   )
     .map((file) => file.replaceAll('\\', '/'))
-    .sort()
+    .toSorted()
 
   assert.deepEqual(actual, expected)
   for (const file of globSync('**/*.js', { cwd: resolve(root, 'dist') })) {

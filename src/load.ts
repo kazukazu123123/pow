@@ -17,7 +17,7 @@ const rejoin = async ({
   connectionState: connectionStates
   client: SapphireClient
   guildCtxManager: GuildCtxManager
-}) => {
+}): Promise<Client | undefined> => {
   try {
     const guild = await client.guilds.fetch(connectionState.guild.toString())
 
@@ -38,7 +38,7 @@ const rejoin = async ({
     await deleteState({
       voiceChannelId: connectionState.voiceChannel,
     })
-    return
+    return undefined
   }
 }
 
