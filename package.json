@@ -36,7 +36,7 @@
     "@discordjs/voice": "0.19.2",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
-    "@sapphire/framework": "5.5.1",
+    "@sapphire/framework": "6.0.0",
     "@sapphire/plugin-subcommands": "7.0.1",
     "@snazzah/davey": "0.2.0",
     "bufferutil": "4.2.0",
