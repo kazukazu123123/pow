@@ -1,5 +1,67 @@
 # Changelog
 
+## [3.15.3](https://github.com/kazukazu123123/pow/compare/v3.15.2...v3.15.3) (2026-12-12)
+
+
+### Bug Fixes
+
+* **docker:** bundle libatomic.so.1 into the distroless stages ([#2257](https://github.com/kazukazu123123/pow/issues/2257)) ([000a937](https://github.com/kazukazu123123/pow/commit/000a9379659f9b29ae4ef7df87190679d49c9281))
+* make check:types actually check types with tsc --build ([#2242](https://github.com/kazukazu123123/pow/issues/2242)) ([7851cf7](https://github.com/kazukazu123123/pow/commit/7851cf7166cec3d2e06aac39b5a5c5918924de3c))
+
+
+### Dependencies
+
+* lock file maintenance ([#2255](https://github.com/kazukazu123123/pow/issues/2255)) ([eb06842](https://github.com/kazukazu123123/pow/commit/eb068428d9ae501d15454b302fdae085dba6e2c4))
+* move pnpm to 12.15.0 and rebuild the container images around it ([#2193](https://github.com/kazukazu123123/pow/issues/2193)) ([e085cd8](https://github.com/kazukazu123123/pow/commit/e085cd827a66cdd63bf1a5f30c23329dfcdf5e3a))
+* update dependency @sapphire/framework to v5.5.1 ([#2134](https://github.com/kazukazu123123/pow/issues/2134)) ([2c7edbb](https://github.com/kazukazu123123/pow/commit/2c7edbbdbfc78f9be94b0fefe8f3d8c20679ec89))
+* update dependency @snazzah/davey to v0.1.12 ([#2135](https://github.com/kazukazu123123/pow/issues/2135)) ([3c22269](https://github.com/kazukazu123123/pow/commit/3c22269c95f0a63bad4fd07f65f0d6ed2e878516))
+* update dependency @snazzah/davey to v0.2.0 ([#2222](https://github.com/kazukazu123123/pow/issues/2222)) ([b117e61](https://github.com/kazukazu123123/pow/commit/b117e614a0cf76aee7e88273bfc4340818ea2eb1))
+* update dependency bufferutil to v4.2.0 ([#2239](https://github.com/kazukazu123123/pow/issues/2239)) ([e5815a8](https://github.com/kazukazu123123/pow/commit/e5815a865f594823b99da9c5ebdbf39e2db05e8c))
+* update dependency discord.js to v14.27.0 ([#2116](https://github.com/kazukazu123123/pow/issues/2116)) ([07ba5dd](https://github.com/kazukazu123123/pow/commit/07ba5ddf625df1e270a07a6fa8a9ca8e0482b4a5))
+* update dependency discord.js to v14.28.1 ([#2223](https://github.com/kazukazu123123/pow/issues/2223)) ([567dde2](https://github.com/kazukazu123123/pow/commit/567dde256fa80a3f1a014ea53fdf2ca634a11991))
+* update dependency emoji-regex to v11 ([#2191](https://github.com/kazukazu123123/pow/issues/2191)) ([43b9883](https://github.com/kazukazu123123/pow/commit/43b9883add7fc31a9ef737b16c9ddb14f563000d))
+* update dependency mariadb to v3.5.3 ([#2142](https://github.com/kazukazu123123/pow/issues/2142)) ([2966e40](https://github.com/kazukazu123123/pow/commit/2966e4055347e44e35c049ef518c070e204ed1e7))
+* update dependency mariadb to v3.5.4 [security] ([#2187](https://github.com/kazukazu123123/pow/issues/2187)) ([86963d4](https://github.com/kazukazu123123/pow/commit/86963d41abb61d7f2df969b4523fe0afd8967057))
+* update dependency mariadb to v3.5.5 ([#2228](https://github.com/kazukazu123123/pow/issues/2228)) ([2ffa2d3](https://github.com/kazukazu123123/pow/commit/2ffa2d31c0329c780431e4f36747b5886322a926))
+* update distroless runner base image from debian12 to debian13 ([#2151](https://github.com/kazukazu123123/pow/issues/2151)) ([7fc3ab6](https://github.com/kazukazu123123/pow/commit/7fc3ab6b62336c633f4d5185847e6c0037f60ad3))
+* update prisma to v7 ([#2156](https://github.com/kazukazu123123/pow/issues/2156)) ([7746457](https://github.com/kazukazu123123/pow/commit/77464576e65662037588fd65582ad7c7e37bfd1c))
+
+
+### Build System
+
+* **deps:** update buildpack-deps base image from bookworm to 26.04 ([#2149](https://github.com/kazukazu123123/pow/issues/2149)) ([484fd82](https://github.com/kazukazu123123/pow/commit/484fd82cc88c6ce5b146c506224fbfc518c8680e))
+* **deps:** update buildpack-deps docker tag to v26.10 ([#2159](https://github.com/kazukazu123123/pow/issues/2159)) ([5bd527d](https://github.com/kazukazu123123/pow/commit/5bd527da25391e21bc5f2ca99dd8f9c57fb7814e))
+* **deps:** update buildpack-deps:26.10 docker digest to 1842c87 ([#2168](https://github.com/kazukazu123123/pow/issues/2168)) ([8f8d07c](https://github.com/kazukazu123123/pow/commit/8f8d07cc7b2217f3ca682178be0a5ff5321e637e))
+* **deps:** update buildpack-deps:26.10 docker digest to 54268a6 ([#2166](https://github.com/kazukazu123123/pow/issues/2166)) ([1175e2f](https://github.com/kazukazu123123/pow/commit/1175e2fcf1a4d0d16fdecae6de73eb7912817013))
+* **deps:** update buildpack-deps:26.10 docker digest to 6293c25 ([#2194](https://github.com/kazukazu123123/pow/issues/2194)) ([8e6feea](https://github.com/kazukazu123123/pow/commit/8e6feea11b10151c8b5d8bf7f6737447222ffa3d))
+* **deps:** update buildpack-deps:trixie docker digest to 53cc146 ([#2250](https://github.com/kazukazu123123/pow/issues/2250)) ([38aad99](https://github.com/kazukazu123123/pow/commit/38aad99976ab0f6454e59178943ff770e962b158))
+* **deps:** update buildpack-deps:trixie docker digest to 996337f ([#2247](https://github.com/kazukazu123123/pow/issues/2247)) ([732e32e](https://github.com/kazukazu123123/pow/commit/732e32e6c0bafb161706d4b0f88cee3006696e6c))
+* **deps:** update busybox docker tag to v1.38 ([#2229](https://github.com/kazukazu123123/pow/issues/2229)) ([5371648](https://github.com/kazukazu123123/pow/commit/537164817b2ba4fa2c3a37a9aa58a55a3666e3ff))
+* **deps:** update dependency pnpm/get.pnpm.io to the installer published at 2026-11-28T19:53:22Z ([#2208](https://github.com/kazukazu123123/pow/issues/2208)) ([c4fcf6d](https://github.com/kazukazu123123/pow/commit/c4fcf6ddcd88e054fd18c61154150c6d2f475e0c))
+* **deps:** update dependency pnpm/get.pnpm.io to the installer published at 2026-12-05T20:37:37Z ([#2252](https://github.com/kazukazu123123/pow/issues/2252)) ([0c28a50](https://github.com/kazukazu123123/pow/commit/0c28a5061a8ba75c2218bfa9e86d5035bf9c4159))
+* **deps:** update docker/dockerfile docker tag to v1.27.0 ([#2160](https://github.com/kazukazu123123/pow/issues/2160)) ([120d56a](https://github.com/kazukazu123123/pow/commit/120d56a59c16316c0e275a869c6e287492658549))
+* **deps:** update docker/dockerfile docker tag to v1.28.0 ([#2182](https://github.com/kazukazu123123/pow/issues/2182)) ([fbf0475](https://github.com/kazukazu123123/pow/commit/fbf0475a8ef18fde686847e34ddbfe297e480b70))
+* **deps:** update docker/dockerfile docker tag to v1.29.0 ([#2211](https://github.com/kazukazu123123/pow/issues/2211)) ([0862605](https://github.com/kazukazu123123/pow/commit/0862605ed9b5c9c2dae3f819e8a5e0658db5e898))
+* **deps:** update gcr.io/distroless/cc-debian13:nonroot docker digest to 1472269 ([#2265](https://github.com/kazukazu123123/pow/issues/2265)) ([1c69fc1](https://github.com/kazukazu123123/pow/commit/1c69fc175683a234b798efa6788cb4e6d97b963a))
+* **deps:** update gcr.io/distroless/cc-debian13:nonroot docker digest to 29ee707 ([#2195](https://github.com/kazukazu123123/pow/issues/2195)) ([db9ef38](https://github.com/kazukazu123123/pow/commit/db9ef385294f528fb478949d34b9833eece7f80b))
+* **deps:** update gcr.io/distroless/cc-debian13:nonroot docker digest to 46bae19 ([#2251](https://github.com/kazukazu123123/pow/issues/2251)) ([1163f66](https://github.com/kazukazu123123/pow/commit/1163f66924377e6867dfdf5558393a3622b92125))
+* **deps:** update gcr.io/distroless/cc-debian13:nonroot docker digest to 54df941 ([#2169](https://github.com/kazukazu123123/pow/issues/2169)) ([0ae2be8](https://github.com/kazukazu123123/pow/commit/0ae2be84c747018a5990a50c2cee3b1f3a4de035))
+* **deps:** update gcr.io/distroless/cc-debian13:nonroot docker digest to e792ab3 ([#2181](https://github.com/kazukazu123123/pow/issues/2181)) ([a4d987e](https://github.com/kazukazu123123/pow/commit/a4d987e3fa66f071521ac3df3515edd7a80a52af))
+* **deps:** update jq image from 1.7 to 1.8.2 ([#2150](https://github.com/kazukazu123123/pow/issues/2150)) ([76b6cce](https://github.com/kazukazu123123/pow/commit/76b6cce5afecd9f9297b7a4c84fb99c54e36f02a))
+* **deps:** update quay.io/curl/curl-base docker tag to v8.22.0 ([#2158](https://github.com/kazukazu123123/pow/issues/2158)) ([d919f8c](https://github.com/kazukazu123123/pow/commit/d919f8cfef14395558edd5dd02d1d5d470f5576c))
+* **docker:** build the production tree with pnpm deploy ([#2215](https://github.com/kazukazu123123/pow/issues/2215)) ([17b7b66](https://github.com/kazukazu123123/pow/commit/17b7b66c4e1be26a5cab71677a16375fb7bfc602))
+* **docker:** consolidate migrate image and build with bake ([#2216](https://github.com/kazukazu123123/pow/issues/2216)) ([198e6df](https://github.com/kazukazu123123/pow/commit/198e6df00dd8769f3bd62d12d547bc6b6aca6d98))
+* **docker:** declare pnpm's package import method per stage ([#2204](https://github.com/kazukazu123123/pow/issues/2204)) ([4565bad](https://github.com/kazukazu123123/pow/commit/4565bad3f95a04643ab8d743ca8ec844b556e503))
+* **docker:** drop the pnpm store mount from the install stages ([#2203](https://github.com/kazukazu123123/pow/issues/2203)) ([36a9b67](https://github.com/kazukazu123123/pow/commit/36a9b67cf731800f2fbec58e459d86539fc55db5))
+* **docker:** fetch prisma engines on an openssl 3 base ([#2218](https://github.com/kazukazu123123/pow/issues/2218)) ([dec1ccf](https://github.com/kazukazu123123/pow/commit/dec1ccf10d01d075ff9afd6113a150310bdc779e))
+* **docker:** install pnpm from the get.pnpm.io installer ([#2206](https://github.com/kazukazu123123/pow/issues/2206)) ([1330f94](https://github.com/kazukazu123123/pow/commit/1330f94e17af9dcfa75ec679a4532ff47927949a))
+* **docker:** keep pnpm store and cache in image layers ([#2202](https://github.com/kazukazu123123/pow/issues/2202)) ([92024d9](https://github.com/kazukazu123123/pow/commit/92024d9a8db15e46efc77ebc0c14ad93f9e31843))
+* **docker:** work in /work on tmpfs and leave only /out in layers ([#2205](https://github.com/kazukazu123123/pow/issues/2205)) ([dedabb5](https://github.com/kazukazu123123/pow/commit/dedabb52b9f3ae8595420aea4fdef8906e199afa))
+* let renovate bump tini version and checksum together ([#2197](https://github.com/kazukazu123123/pow/issues/2197)) ([7da9ba2](https://github.com/kazukazu123123/pow/commit/7da9ba2413c2dc0178041593933e5f0e9f7dc361))
+* migrate to TypeScript 7 and the VoidZero toolchain ([#2258](https://github.com/kazukazu123123/pow/issues/2258)) ([20f4632](https://github.com/kazukazu123123/pow/commit/20f46329267929a7ab2cc8c3b13c4a206b6ee851)), closes [#2248](https://github.com/kazukazu123123/pow/issues/2248)
+* switch .dockerignore to an allowlist ([#2200](https://github.com/kazukazu123123/pow/issues/2200)) ([accf4b2](https://github.com/kazukazu123123/pow/commit/accf4b2ed933865af3c3bea8df86e781a7a05221))
+* use pnpm's bundled node-gyp instead of installing our own ([#2201](https://github.com/kazukazu123123/pow/issues/2201)) ([582cca9](https://github.com/kazukazu123123/pow/commit/582cca958d4a65c5301ad6361b4fef017de15cf0))
+
 ## [3.15.2](https://github.com/kazukazu123123/pow/compare/v3.15.1...v3.15.2) (2026-08-27)
 
 
