@@ -51,7 +51,7 @@
     "@tsconfig/node26": "26.0.2",
     "@tsconfig/strictest": "2.0.9",
     "@types/debug": "4.1.12",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "dotenv": "18.0.10",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
