@@ -17,7 +17,6 @@ export default defineConfig({
     node: true,
   },
   ignorePatterns: [
-    '.husky/install.mjs',
     'cli-incremental-info',
     'coverage',
     'dist/*',
