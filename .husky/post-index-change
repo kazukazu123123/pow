@@ -2,8 +2,7 @@ if [ "$2" -eq 1 ]; then
   exit 0
 fi
 
-PACKAGE_FILE_REGEX="^(package\.json|pnpm-lock\.yaml)"
-PACKAGES="$(git diff --cached --name-only | grep -E "$PACKAGE_FILE_REGEX")"
+PACKAGES="$(git diff --cached --name-only -- package.json pnpm-lock.yaml)"
 if [ -z "$PACKAGES" ]; then
   echo "🧊 依存関係は変更されていません。"
   exit 0
