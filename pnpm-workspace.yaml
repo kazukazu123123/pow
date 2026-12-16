@@ -10,4 +10,6 @@ overrides:
   # GHSA-7589-6fvf-x4pw (ReDoS in Schema.TemplateLiteral); vulnerable <= 3.22.0, patched in 3.22.1
   'effect@<=3.22.0': 3.22.1
 saveExact: true
+skills:
+  dirs: []
 strictPeerDependencies: true
