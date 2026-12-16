@@ -230,7 +230,7 @@ EOF
 # => /out/libatomic.so.1
 
 # distroless には shell が無い。prisma migrate deploy は子プロセスを張るので /bin/sh を足す。
-FROM busybox:1.38-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6 AS busybox
+FROM busybox:1.38-musl@sha256:d08c8fa1bd2ff48a2e28bab531d5076edf66eed42730a526557206210ebe529c AS busybox
 # => /bin/busybox と applet の hardlink（/bin/sh など）
 
 # migrate は prisma CLI しか使わず、本番依存も client も要らない。runner とは別に dev だけのツリーで組む。
