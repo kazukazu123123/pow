@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig-base",
-  "include": ["*.config.mts"]
+  "include": ["*.config.mts", ".husky/install.mts"]
 }

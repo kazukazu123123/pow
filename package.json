@@ -18,7 +18,7 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "check:types": "tsc --build",
-    "prepare": "node .husky/install.mjs"
+    "prepare": "node .husky/install.mts"
   },
   "devEngines": {
     "packageManager": {
