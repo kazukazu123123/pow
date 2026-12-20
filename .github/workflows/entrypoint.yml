@@ -58,3 +58,23 @@ jobs:
       contents: read
       security-events: write
     uses: $/.github/workflows/codeql.yml
+
+  ci-result:
+    needs:
+      - maintain-quality
+      - maintain-quality-default-branch
+      - dependency-review
+      - docker
+      - codeql
+    # GitHub は必須チェックでは、skip された job を成功として扱う。
+    if: >-
+      always() && (
+        contains(needs.*.result, 'failure') ||
+        contains(needs.*.result, 'cancelled')
+      )
+    permissions: {}
+    runs-on: ubuntu-slim
+    timeout-minutes: 1
+    steps:
+      - name: Fail on failure or cancellation
+        run: exit 1
