@@ -167,13 +167,15 @@ jobs:
           targets: |
             discordbot-pow
             migrate
+          # default branch では cache を読まず保存だけする。
+          # cache-mode: write-only は BuildKit が保存時に cache index を読めず失敗するため使わない。
           set: |
             *.platforms=${{ matrix.platform }}
             *.output=type=image,name=${{ needs.env.outputs.REGISTRY_IMAGE }},push-by-digest=true,name-canonical=true,push=${{ fromJson(needs.env.outputs.PUSH) }}
             *.tags=
-            discordbot-pow.cache-from=type=gha,scope=buildkit-${{ matrix.platform }}
+            ${{ case(github.ref_name != github.event.repository.default_branch, format('discordbot-pow.cache-from=type=gha,scope=buildkit-{0}', matrix.platform), '') }}
             discordbot-pow.cache-to=type=gha,scope=buildkit-${{ matrix.platform }},mode=max
-            migrate.cache-from=type=gha,scope=buildkit-${{ matrix.platform }}-migrate
+            ${{ case(github.ref_name != github.event.repository.default_branch, format('migrate.cache-from=type=gha,scope=buildkit-{0}-migrate', matrix.platform), '') }}
             migrate.cache-to=type=gha,scope=buildkit-${{ matrix.platform }}-migrate,mode=max
 
       - id: export-digest
