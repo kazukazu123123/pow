@@ -2,7 +2,7 @@
 
 # 実行環境（distroless cc-debian13）と OpenSSL のメジャーを揃える基底。
 # prisma は libssl.so.4（Ubuntu 26.10）を認識できず 1.1.x にフォールバックし、実行時の 3.0.x 要求とズレる。
-FROM buildpack-deps:trixie@sha256:53cc146418fe93a530d1e2dc2deac5ed5b075e3612d5e17ab3b5f6bfaade48fb AS build-base
+FROM buildpack-deps:trixie@sha256:9ee2912b56201d736f585ef31f2ded84cd003b072c500d771d754d02c7f66dcc AS build-base
 
 # devEngines.packageManager を読むための jq（buildpack-deps には無い）。
 FROM ghcr.io/jqlang/jq:1.8.2@sha256:b9c68867e5766576263a222e91db3de422d802069c7af70440e667a95344e486 AS jq
